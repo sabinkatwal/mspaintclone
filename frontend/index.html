@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Paint</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ══ TITLE BAR ══ -->
+<div id="titlebar">
+  <div class="title-left">
+    <svg width="16" height="16" viewBox="0 0 16 16">
+      <rect width="7" height="7" fill="#e74c3c"/>
+      <rect x="9" width="7" height="7" fill="#2ecc71"/>
+      <rect y="9" width="7" height="7" fill="#3498db"/>
+      <rect x="9" y="9" width="7" height="7" fill="#f1c40f"/>
+    </svg>
+    <span>Untitled – Paint</span>
+  </div>
+  <div class="win-btns">
+    <button class="wbtn min">─</button>
+    <button class="wbtn max">□</button>
+    <button class="wbtn close" onclick="if(confirm('Quit?'))window.close()">✕</button>
+  </div>
+</div>
+
+<!-- ══ RIBBON ══ -->
+<div id="ribbon">
+
+  <!-- Paint button -->
+  <div id="paint-orb" onclick="togglePaintMenu()">
+    <svg width="38" height="22" viewBox="0 0 38 22">
+      <defs><linearGradient id="og" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#4fc3f7"/>
+        <stop offset="100%" stop-color="#0277bd"/>
+      </linearGradient></defs>
+      <rect width="38" height="22" rx="3" fill="url(#og)"/>
+      <text x="5" y="15" fill="white" font-size="11" font-weight="bold" font-family="Segoe UI,sans-serif">Paint</text>
+    </svg>
+  </div>
+
+  <!-- Dropdown menu -->
+  <div id="paint-menu" class="hidden">
+    <div class="pm-item" onclick="clearCanvas()">📄 New</div>
+    <div class="pm-item" onclick="saveCanvas()">💾 Save As PNG</div>
+    <div class="pm-sep"></div>
+    <div class="pm-item" onclick="showResizeDialog()">⇕ Resize Canvas</div>
+    <div class="pm-sep"></div>
+    <div class="pm-label">Filters (needs Flask server)</div>
+    <div class="pm-item" onclick="applyFilter('grayscale')">⬤ Grayscale</div>
+    <div class="pm-item" onclick="applyFilter('invert')">◑ Invert Colors</div>
+    <div class="pm-item" onclick="applyFilter('blur')">≋ Blur</div>
+  </div>
+
+  <!-- Ribbon tabs -->
+  <div id="ribbon-tabs">
+    <div class="rtab active" onclick="switchTab(this,'home-strip')">Home</div>
+    <div class="rtab" onclick="switchTab(this,'view-strip')">View</div>
+  </div>
+
+  <!-- ── HOME STRIP ── -->
+  <div id="home-strip" class="rstrip">
+
+    <!-- File -->
+    <div class="rgroup">
+      <div class="rg-body">
+        <button class="rlg" onclick="clearCanvas()"><div class="ri">📄</div><div class="rt2">New</div></button>
+        <button class="rlg" onclick="saveCanvas()"><div class="ri">💾</div><div class="rt2">Save</div></button>
+        <button class="rlg" onclick="undo()" title="Ctrl+Z"><div class="ri">↩</div><div class="rt2">Undo</div></button>
+        <button class="rlg" onclick="redo()" title="Ctrl+Y"><div class="ri">↪</div><div class="rt2">Redo</div></button>
+      </div>
+      <div class="rg-label">File</div>
+    </div>
+    <div class="rg-sep"></div>
+
+    <!-- Tools -->
+    <div class="rgroup">
+      <div class="rg-body">
+        <div class="tool-grid">
+          <button class="rtool active" id="btn-pencil"  onclick="setTool('pencil')"  title="Pencil (P)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><line x1="4" y1="16" x2="15" y2="4" stroke="#333" stroke-width="2" stroke-linecap="round"/><polygon points="2,18 5,16 4,14" fill="#333"/><rect x="13" y="1.5" width="3.5" height="3.5" rx="1" fill="#e67e22" transform="rotate(45,14.75,3.25)"/></svg>
+            <span>Pencil</span>
+          </button>
+          <button class="rtool" id="btn-fill"   onclick="setTool('fill')"   title="Fill (F)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><path d="M5 15 L9 3 L13 7Z" fill="#3498db" stroke="#1a5276" stroke-width="1"/><path d="M12 8 Q17 11 17 15 A5 5 0 0 1 7 15 Q7 11 12 8Z" fill="#e74c3c"/></svg>
+            <span>Fill</span>
+          </button>
+          <button class="rtool" id="btn-eraser" onclick="setTool('eraser')" title="Eraser (E)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="9" width="14" height="8" rx="1" fill="#fadbd8" stroke="#c0392b" stroke-width="1.5"/><rect x="3" y="9" width="6" height="8" rx="1" fill="#e74c3c"/></svg>
+            <span>Eraser</span>
+          </button>
+          <button class="rtool" id="btn-pick"   onclick="setTool('pick')"   title="Pick Color (K)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><path d="M13 2 L18 7 L7 18 L3 18 L3 14Z" fill="#8e44ad" stroke="#6c3483" stroke-width="1"/><circle cx="14" cy="15" r="3.5" fill="#f1c40f" stroke="#d4ac0d" stroke-width="1.5"/></svg>
+            <span>Pick</span>
+          </button>
+          <button class="rtool" id="btn-text"   onclick="setTool('text')"   title="Text (T)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><text x="2" y="16" font-size="16" font-weight="bold" fill="#2c3e50" font-family="serif">A</text></svg>
+            <span>Text</span>
+          </button>
+          <button class="rtool" id="btn-select" onclick="setTool('select')" title="Select (S)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="3,2"/></svg>
+            <span>Select</span>
+          </button>
+        </div>
+      </div>
+      <div class="rg-label">Tools</div>
+    </div>
+    <div class="rg-sep"></div>
+
+    <!-- Brushes -->
+    <div class="rgroup">
+      <div class="rg-body">
+        <div class="tool-grid" style="grid-template-columns:repeat(2,54px)">
+          <button class="rtool" id="btn-brush"  onclick="setTool('brush')"  title="Brush (B)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><path d="M5 15 Q9 8 15 4" stroke="#27ae60" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="5" cy="15" r="3" fill="#27ae60"/></svg>
+            <span>Brush</span>
+          </button>
+          <button class="rtool" id="btn-spray"  onclick="setTool('spray')"  title="Spray (Y)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><rect x="6" y="11" width="8" height="7" rx="1" fill="#888"/><rect x="9" y="7" width="2" height="4" fill="#888"/><circle cx="5" cy="5" r="1.5" fill="#555"/><circle cx="9" cy="4" r="1" fill="#555"/><circle cx="13" cy="6" r="1" fill="#555"/><circle cx="7" cy="8" r="0.8" fill="#aaa"/><circle cx="12" cy="9" r="0.8" fill="#aaa"/></svg>
+            <span>Spray</span>
+          </button>
+        </div>
+      </div>
+      <div class="rg-label">Brushes</div>
+    </div>
+    <div class="rg-sep"></div>
+
+    <!-- Shapes -->
+    <div class="rgroup">
+      <div class="rg-body">
+        <div class="shapes-grid">
+          <button class="rtool" id="btn-line"        onclick="setTool('line')"        title="Line (L)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><line x1="2" y1="18" x2="18" y2="2" stroke="#2c3e50" stroke-width="2"/></svg><span>Line</span>
+          </button>
+          <button class="rtool" id="btn-rect"        onclick="setTool('rect')"        title="Rectangle (R)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="5" width="16" height="11" fill="none" stroke="#2c3e50" stroke-width="2"/></svg><span>Rect</span>
+          </button>
+          <button class="rtool" id="btn-rect-fill"   onclick="setTool('rect-fill')"   title="Filled Rect">
+            <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="5" width="16" height="11" fill="#3498db" stroke="#1a5276" stroke-width="1.5"/></svg><span>Rect▪</span>
+          </button>
+          <button class="rtool" id="btn-circle"      onclick="setTool('circle')"      title="Ellipse (C)">
+            <svg width="20" height="20" viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="8" ry="6" fill="none" stroke="#2c3e50" stroke-width="2"/></svg><span>Ellipse</span>
+          </button>
+          <button class="rtool" id="btn-circle-fill" onclick="setTool('circle-fill')" title="Filled Ellipse">
+            <svg width="20" height="20" viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="8" ry="6" fill="#e74c3c" stroke="#922b21" stroke-width="1.5"/></svg><span>Ellipse▪</span>
+          </button>
+          <button class="rtool" id="btn-rounded"     onclick="setTool('rounded')"     title="Rounded Rect">
+            <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="5" width="16" height="11" rx="4" fill="none" stroke="#2c3e50" stroke-width="2"/></svg><span>Round</span>
+          </button>
+          <button class="rtool" id="btn-triangle"    onclick="setTool('triangle')"    title="Triangle">
+            <svg width="20" height="20" viewBox="0 0 20 20"><polygon points="10,2 2,18 18,18" fill="none" stroke="#2c3e50" stroke-width="2"/></svg><span>Triangle</span>
+          </button>
+          <button class="rtool" id="btn-arrow"       onclick="setTool('arrow')"       title="Arrow">
+            <svg width="20" height="20" viewBox="0 0 20 20"><line x1="3" y1="10" x2="17" y2="10" stroke="#2c3e50" stroke-width="2"/><polygon points="17,10 12,6 12,14" fill="#2c3e50"/></svg><span>Arrow</span>
+          </button>
+        </div>
+      </div>
+      <div class="rg-label">Shapes</div>
+    </div>
+    <div class="rg-sep"></div>
+
+    <!-- Style -->
+    <div class="rgroup">
+      <div class="rg-body" style="flex-direction:column;gap:4px;padding:4px 6px;align-items:flex-start">
+        <div class="style-row">
+          <span class="style-lbl">Outline</span>
+          <select id="outlineStyle" class="style-sel">
+            <option value="solid">─ Solid</option>
+            <option value="dash">- - Dash</option>
+            <option value="dot">··· Dot</option>
+            <option value="none">No outline</option>
+          </select>
+        </div>
+        <div class="style-row">
+          <span class="style-lbl">Fill</span>
+          <select id="fillStyle" class="style-sel">
+            <option value="none">No fill</option>
+            <option value="fg">Color 1</option>
+            <option value="bg">Color 2</option>
+          </select>
+        </div>
+      </div>
+      <div class="rg-label">Style</div>
+    </div>
+    <div class="rg-sep"></div>
+
+    <!-- Size -->
+    <div class="rgroup">
+      <div class="rg-body" style="padding:2px 6px">
+        <div class="size-panel">
+          <div class="srow" data-s="1"  onclick="selectSize(1)"><div class="sdot" style="height:1px"></div></div>
+          <div class="srow active" data-s="3"  onclick="selectSize(3)"><div class="sdot" style="height:3px"></div></div>
+          <div class="srow" data-s="6"  onclick="selectSize(6)"><div class="sdot" style="height:6px"></div></div>
+          <div class="srow" data-s="12" onclick="selectSize(12)"><div class="sdot" style="height:12px"></div></div>
+        </div>
+      </div>
+      <div class="rg-label">Size</div>
+    </div>
+    <div class="rg-sep"></div>
+
+    <!-- Colors -->
+    <div class="rgroup">
+      <div class="rg-body" style="gap:6px;padding:3px 4px;align-items:flex-start">
+        <!-- Color 1 / Color 2 stacked swatches -->
+        <div class="csw-stack">
+          <div class="csw-wrap">
+            <div id="bg-swatch" class="csw bg" title="Color 2 (right-click)" onclick="document.getElementById('bgPicker').click()"></div>
+            <div id="fg-swatch" class="csw fg" title="Color 1 (left-click)"  onclick="document.getElementById('fgPicker').click()"></div>
+          </div>
+          <div class="csw-labels"><span>C1</span><span>C2</span></div>
+          <input type="color" id="fgPicker" value="#000000" style="display:none" oninput="updateFg(this.value)"/>
+          <input type="color" id="bgPicker" value="#ffffff" style="display:none" oninput="updateBg(this.value)"/>
+        </div>
+        <!-- Palette -->
+        <div id="palette"></div>
+        <button class="edit-btn" onclick="document.getElementById('fgPicker').click()">Edit colors</button>
+      </div>
+      <div class="rg-label">Colors</div>
+    </div>
+    <div class="rg-sep"></div>
+
+    <!-- Algorithm -->
+    <div class="rgroup">
+      <div class="rg-body" style="flex-direction:column;gap:3px;padding:4px 6px;align-items:flex-start">
+        <span class="style-lbl" style="margin-bottom:2px">Line Algorithm</span>
+        <select id="lineAlgo" class="style-sel" style="width:96px">
+          <option value="dda">DDA Line</option>
+          <option value="bresenham">Bresenham</option>
+        </select>
+      </div>
+      <div class="rg-label">Algorithm</div>
+    </div>
+
+  </div><!-- /home-strip -->
+
+  <!-- ── VIEW STRIP ── -->
+  <div id="view-strip" class="rstrip hidden">
+    <div class="rgroup">
+      <div class="rg-body" style="gap:6px;padding:4px 8px">
+        <span class="style-lbl">Zoom:</span>
+        <button class="rlg" style="width:28px;height:28px" onclick="setZoom(zoomLevel-25)">−</button>
+        <span id="zoomDisp" style="font-size:11px;min-width:38px;text-align:center">100%</span>
+        <button class="rlg" style="width:28px;height:28px" onclick="setZoom(zoomLevel+25)">+</button>
+        <button class="rlg" style="width:28px;height:28px" onclick="setZoom(100)">1:1</button>
+      </div>
+      <div class="rg-label">Zoom</div>
+    </div>
+    <div class="rg-sep"></div>
+    <div class="rgroup">
+      <div class="rg-body" style="flex-direction:column;gap:6px;padding:6px 8px;align-items:flex-start">
+        <label style="font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer">
+          <input type="checkbox" id="chkGrid"  onchange="toggleGrid(this.checked)"/> Grid
+        </label>
+        <label style="font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer">
+          <input type="checkbox" id="chkRuler" checked onchange="toggleRuler(this.checked)"/> Rulers
+        </label>
+      </div>
+      <div class="rg-label">Show</div>
+    </div>
+    <div class="rg-sep"></div>
+    <div class="rgroup">
+      <div class="rg-body" style="padding:6px 8px">
+        <button class="rlg" onclick="showResizeDialog()"><div class="ri">⇕</div><div class="rt2">Resize</div></button>
+      </div>
+      <div class="rg-label">Canvas</div>
+    </div>
+  </div><!-- /view-strip -->
+
+</div><!-- /ribbon -->
+
+<!-- ══ MAIN AREA (rulers + workspace) ══ -->
+<div id="main-area">
+
+  <!-- Ruler row -->
+  <div id="ruler-row">
+    <div id="ruler-corner"></div>
+    <canvas id="rulerH" height="16"></canvas>
+  </div>
+
+  <!-- Content row: vertical ruler + workspace -->
+  <div id="content-row">
+    <canvas id="rulerV" width="16"></canvas>
+
+    <!-- Scrollable green workspace -->
+    <div id="workspace">
+      <div id="canvas-outer">
+        <div id="canvas-mount">
+          <canvas id="mainCanvas"    width="1100" height="600"></canvas>
+          <canvas id="overlayCanvas" width="1100" height="600"></canvas>
+          <input  id="textInput" type="text" placeholder="Type, press Enter"/>
+          <div    id="selectionBox"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content-row -->
+</div><!-- /main-area -->
+
+<!-- ══ STATUS BAR ══ -->
+<div id="statusbar">
+  <div class="sb-left">
+    <span id="statusTool">Pencil</span>
+  </div>
+  <div class="sb-right">
+    <span id="statusCoords">0, 0px</span>
+    <div class="sb-div"></div>
+    <span id="statusDims"></span>
+    <div class="sb-div"></div>
+    <span id="canvasSize">1100 × 600px</span>
+    <div class="sb-div"></div>
+    <button class="zoom-btn" onclick="setZoom(zoomLevel-25)">−</button>
+    <input type="range" id="zoomSlider" min="10" max="800" value="100" step="5"
+           oninput="setZoom(+this.value)" style="width:80px"/>
+    <button class="zoom-btn" onclick="setZoom(zoomLevel+25)">+</button>
+    <span id="zoomLabel" style="min-width:36px;text-align:right">100%</span>
+  </div>
+</div>
+
+<!-- ══ RESIZE DIALOG ══ -->
+<div id="resizeOverlay" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-title">Resize Canvas</div>
+    <div class="modal-body">
+      <div class="modal-row"><label>Width (px):</label>
+        <input type="number" id="resizeW" value="1100" min="1" max="4000"/></div>
+      <div class="modal-row"><label>Height (px):</label>
+        <input type="number" id="resizeH" value="600"  min="1" max="4000"/></div>
+      <label style="font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer">
+        <input type="checkbox" id="resizeKeep" checked/> Keep contents
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn ok"     onclick="doResize()">OK</button>
+      <button class="modal-btn cancel" onclick="closeResizeDialog()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Brush preview cursor (follows mouse) -->
+<canvas id="cursorCanvas"
+  style="position:fixed;pointer-events:none;z-index:9999;display:none"
+  width="80" height="80"></canvas>
+
+<script src="algorithms.js"></script>
+<script src="tools.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

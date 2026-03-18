@@ -1,0 +1,436 @@
+/* =====================================================
+   MS Paint Web — Windows 7 Style
+   ===================================================== */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Root: full viewport, vertical flex column ── */
+html, body {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 11px;
+  user-select: none;
+  background: #4a6741;  /* Win7 desktop green */
+}
+
+/* ════════════════════════════════════════
+   TITLE BAR
+   ════════════════════════════════════════ */
+#titlebar {
+  flex-shrink: 0;
+  height: 30px;
+  background: linear-gradient(to bottom, #cfe4fa 0%, #a8c8f0 40%, #90b8e8 60%, #b8d4f4 100%);
+  border-bottom: 1px solid #6aa0d8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 0 8px;
+}
+.title-left {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600; color: #1a3a5c;
+}
+.win-btns { display: flex; gap: 2px; }
+.wbtn {
+  width: 26px; height: 20px;
+  border: 1px solid #5a8abb; border-radius: 3px;
+  font-size: 11px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.wbtn.min,.wbtn.max { background: linear-gradient(to bottom,#ddeeff,#aaccee); color:#1a3a5c; }
+.wbtn.close         { background: linear-gradient(to bottom,#f08080,#cc2222); color:white; border-color:#992222; }
+.wbtn:hover { filter: brightness(1.1); }
+
+/* ════════════════════════════════════════
+   RIBBON
+   ════════════════════════════════════════ */
+#ribbon {
+  flex-shrink: 0;
+  background: linear-gradient(to bottom, #f8f8f8, #e8e8e8);
+  border-bottom: 2px solid #aaa;
+  position: relative;
+}
+
+/* Paint orb */
+#paint-orb {
+  position: absolute; top: 2px; left: 4px;
+  height: 24px; cursor: pointer; z-index: 100;
+  display: flex; align-items: center;
+}
+#paint-orb:hover { filter: brightness(1.1); }
+
+/* Dropdown */
+#paint-menu {
+  position: absolute; top: 52px; left: 0;
+  width: 210px; background: #fff;
+  border: 1px solid #999;
+  box-shadow: 3px 4px 12px rgba(0,0,0,.25);
+  z-index: 999;
+}
+#paint-menu.hidden { display: none; }
+.pm-item { padding: 6px 14px; cursor: pointer; font-size: 12px; }
+.pm-item:hover { background: #cce4ff; }
+.pm-sep { height: 1px; background: #ddd; margin: 3px 0; }
+.pm-label { padding: 4px 14px; font-size: 10px; color: #888; font-weight: 600; text-transform: uppercase; }
+
+/* Tabs */
+#ribbon-tabs {
+  display: flex; padding-left: 54px; height: 26px;
+  align-items: flex-end; border-bottom: 1px solid #bbb; gap: 2px;
+}
+.rtab {
+  padding: 3px 14px; font-size: 11px; cursor: pointer;
+  border: 1px solid transparent; border-bottom: none;
+  border-radius: 3px 3px 0 0; color: #333; background: transparent;
+  position: relative; bottom: -1px;
+}
+.rtab:hover { background: #e0eeff; }
+.rtab.active {
+  background: #fff; border-color: #bbb;
+  border-bottom: 1px solid #fff; color: #000; font-weight: 600;
+}
+
+/* Ribbon strip (horizontal flex row of groups) */
+.rstrip {
+  display: flex;
+  align-items: stretch;
+  background: #fff;
+  border-top: 1px solid #ddd;
+  padding: 2px 4px 0;
+  min-height: 70px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.rstrip.hidden { display: none; }
+
+/* Group: column with content on top, label on bottom */
+.rgroup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.rg-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 2px 4px;
+  gap: 2px;
+}
+.rg-label {
+  font-size: 9px; color: #666; text-align: center;
+  padding: 1px 0 2px;
+  border-top: 1px solid #e0e0e0;
+}
+.rg-sep {
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, #c0c0c0, transparent);
+  margin: 4px 3px;
+  flex-shrink: 0;
+}
+
+/* Large buttons */
+.rlg {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-width: 42px; height: 52px;
+  border: 1px solid transparent; border-radius: 3px;
+  background: transparent; cursor: pointer;
+  font-size: 10px; gap: 2px;
+  padding: 2px;
+}
+.rlg:hover  { background: #ddeeff; border-color: #aaccff; }
+.rlg:active { background: #bbddff; }
+.ri  { font-size: 20px; line-height: 1; }
+.rt2 { font-size: 10px; }
+
+/* Tool grids */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 54px);
+  gap: 1px;
+}
+.shapes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  grid-template-rows: repeat(2, auto);
+  gap: 1px;
+}
+
+/* Small tool buttons */
+.rtool {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 2px 3px;
+  border: 1px solid transparent; border-radius: 3px;
+  background: transparent; cursor: pointer;
+  font-size: 9px; color: #333; gap: 1px;
+  white-space: nowrap;
+}
+.rtool svg { display: block; }
+.rtool:hover  { background: #ddeeff; border-color: #99ccff; }
+.rtool:active { background: #bbddff; }
+.rtool.active {
+  background: linear-gradient(to bottom, #c8deff, #a0c8ff);
+  border-color: #5588cc;
+}
+
+/* Style selectors */
+.style-row {
+  display: flex; align-items: center; gap: 4px;
+}
+.style-lbl {
+  font-size: 9px; color: #555; font-weight: 600; white-space: nowrap;
+}
+.style-sel {
+  font-size: 10px; border: 1px solid #aaa;
+  padding: 1px 2px; background: white;
+  border-radius: 2px; cursor: pointer;
+  width: 80px;
+}
+
+/* Size panel */
+.size-panel {
+  display: flex; flex-direction: column;
+  justify-content: space-evenly; gap: 4px;
+  padding: 2px 4px; width: 68px;
+}
+.srow {
+  display: flex; align-items: center;
+  padding: 3px 4px; border: 1px solid transparent;
+  border-radius: 2px; cursor: pointer;
+}
+.srow:hover  { background: #ddeeff; border-color: #99ccff; }
+.srow.active { background: #c8deff; border-color: #5588cc; }
+.sdot { width: 100%; background: #333; border-radius: 2px; }
+
+/* Color swatches */
+.csw-stack {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 2px;
+}
+.csw-wrap {
+  position: relative; width: 40px; height: 34px;
+}
+.csw {
+  width: 24px; height: 24px;
+  border: 2px solid #888;
+  position: absolute; cursor: pointer;
+}
+.csw.bg { bottom: 0; right: 0; background: #fff; z-index: 1; }
+.csw.fg { top: 0;    left: 0;  background: #000; z-index: 2; }
+.csw:hover { border-color: #000; }
+.csw-labels {
+  display: flex; gap: 8px;
+  font-size: 8px; color: #555;
+}
+
+/* Palette */
+#palette {
+  display: grid;
+  grid-template-columns: repeat(14, 16px);
+  grid-template-rows: repeat(2, 16px);
+  gap: 1px;
+}
+.psw {
+  width: 16px; height: 16px;
+  border: 1px solid #aaa;
+  cursor: pointer; position: relative;
+}
+.psw:hover { border: 2px solid #000; transform: scale(1.15); z-index: 10; }
+.psw.fg-sel { outline: 2px solid #000; outline-offset: 1px; }
+.psw.bg-sel { outline: 2px dashed #555; outline-offset: 1px; }
+
+.edit-btn {
+  font-size: 9px; padding: 2px 5px;
+  border: 1px solid #aaa;
+  background: linear-gradient(to bottom, #f8f8f8, #e0e0e0);
+  cursor: pointer; border-radius: 2px; white-space: nowrap;
+  align-self: flex-end;
+}
+.edit-btn:hover { background: #ddeeff; border-color: #88aadd; }
+
+/* ════════════════════════════════════════
+   MAIN AREA — fills ALL remaining height
+   ════════════════════════════════════════ */
+#main-area {
+  flex: 1;          /* ← takes all space between ribbon and statusbar */
+  min-height: 0;    /* ← allows shrinking below content size */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Ruler row (horizontal strip at top) */
+#ruler-row {
+  flex-shrink: 0;
+  height: 16px;
+  display: flex;
+  flex-direction: row;
+}
+#ruler-corner {
+  width: 16px; height: 16px; flex-shrink: 0;
+  background: #d4d0c8;
+  border-right: 1px solid #999;
+  border-bottom: 1px solid #999;
+}
+#rulerH {
+  flex: 1; height: 16px; display: block;
+  background: #d4d0c8; border-bottom: 1px solid #999;
+  min-width: 0;
+}
+
+/* Content row — vertical ruler + workspace side by side */
+#content-row {
+  flex: 1;
+  min-height: 0;    /* ← critical, allows it to shrink */
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+}
+#rulerV {
+  flex-shrink: 0;
+  width: 16px; display: block;
+  background: #d4d0c8; border-right: 1px solid #999;
+}
+
+/* ── Scrollable green workspace ── */
+#workspace {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: #6b8f6b;
+  padding: 16px;
+}
+
+/* Canvas container */
+#canvas-outer {
+  display: inline-block;
+  padding: 6px;
+  background: #808080;
+  box-shadow: 3px 3px 10px rgba(0,0,0,.5);
+}
+#canvas-mount {
+  position: relative;
+  display: inline-block;
+  line-height: 0;   /* prevents gap under canvas */
+}
+
+/* The two canvases */
+#mainCanvas {
+  display: block;
+  background: #ffffff;
+  cursor: crosshair;
+}
+#overlayCanvas {
+  display: block;
+  position: absolute;
+  top: 0; left: 0;
+  background: transparent;
+}
+
+/* Per-tool cursor overrides */
+.cursor-crosshair { cursor: crosshair !important; }
+.cursor-none      { cursor: none     !important; }
+.cursor-cell      { cursor: cell     !important; }
+.cursor-text      { cursor: text     !important; }
+.cursor-copy      { cursor: copy     !important; }
+.cursor-move      { cursor: move     !important; }
+
+/* ── Inline text input ── */
+#textInput {
+  position: absolute;
+  display: none;
+  border: 1px dashed #0078d7;
+  background: transparent;
+  outline: none;
+  font-family: 'Segoe UI', sans-serif;
+  caret-color: black;
+  padding: 0 2px;
+  min-width: 60px;
+  z-index: 50;
+}
+
+/* ── Selection box ── */
+#selectionBox {
+  position: absolute;
+  display: none;
+  border: 1px dashed #000;
+  box-shadow: 0 0 0 1px #fff;
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* ── Grid canvas ── */
+#gridCanvas {
+  position: absolute; top: 0; left: 0;
+  pointer-events: none; display: none; z-index: 30;
+}
+
+/* ════════════════════════════════════════
+   STATUS BAR
+   ════════════════════════════════════════ */
+#statusbar {
+  flex-shrink: 0;
+  height: 22px;
+  background: linear-gradient(to bottom, #e0e8f0, #c8d8e8);
+  border-top: 1px solid #a0b8d0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+.sb-left, .sb-right {
+  display: flex; align-items: center; gap: 4px;
+}
+#statusbar span { font-size: 11px; color: #2a3a4a; padding: 0 3px; white-space: nowrap; }
+.sb-div { width: 1px; height: 14px; background: #a0b8c8; flex-shrink: 0; }
+.zoom-btn {
+  width: 18px; height: 16px;
+  border: 1px solid #a0b8c8;
+  background: linear-gradient(to bottom, #eef4ff, #d8e8f8);
+  cursor: pointer; font-size: 13px; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 2px; line-height: 1;
+}
+.zoom-btn:hover { background: #cce0ff; }
+#zoomSlider { cursor: pointer; accent-color: #0078d7; }
+
+/* ════════════════════════════════════════
+   RESIZE MODAL
+   ════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.4);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 10000;
+}
+.modal-overlay.hidden { display: none; }
+.modal {
+  background: #f0f0f0;
+  border: 1px solid #888;
+  box-shadow: 4px 4px 16px rgba(0,0,0,.4);
+  width: 280px; border-radius: 4px; overflow: hidden;
+}
+.modal-title {
+  background: linear-gradient(to bottom, #5b9bd5, #2e75b6);
+  color: white; font-weight: 600; font-size: 12px; padding: 6px 10px;
+}
+.modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.modal-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.modal-row label { width: 90px; }
+.modal-row input[type=number] {
+  flex: 1; padding: 3px 6px; border: 1px solid #aaa;
+  font-size: 12px; border-radius: 2px;
+}
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 6px;
+  padding: 8px 12px; background: #e8e8e8; border-top: 1px solid #ccc;
+}
+.modal-btn { padding: 4px 18px; font-size: 11px; border: 1px solid #888; border-radius: 3px; cursor: pointer; }
+.modal-btn.ok     { background: linear-gradient(to bottom,#e8f0ff,#c8d8ff); }
+.modal-btn.cancel { background: linear-gradient(to bottom,#f4f4f4,#e0e0e0); }
+.modal-btn:hover  { filter: brightness(1.05); }
